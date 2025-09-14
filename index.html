@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JPG 轉 PNG 轉換器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 2.5rem;
+        }
+        
+        .description {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .upload-container {
+            border: 3px dashed #3498db;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+        
+        .upload-container:hover {
+            background: #e8f4ff;
+            border-color: #2980b9;
+        }
+        
+        .upload-container.dragover {
+            background: #d1ecff;
+            border-color: #2980b9;
+            transform: scale(1.02);
+        }
+        
+        .upload-icon {
+            font-size: 60px;
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            color: #34495e;
+        }
+        
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-block;
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-download {
+            background: #2ecc71;
+            box-shadow: 0 4px 8px rgba(46, 204, 113, 0.3);
+        }
+        
+        .btn-download:hover {
+            background: #27ae60;
+            box-shadow: 0 6px 12px rgba(46, 204, 113, 0.4);
+        }
+        
+        .btn-reset {
+            background: #e74c3c;
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+        }
+        
+        .btn-reset:hover {
+            background: #c0392b;
+            box-shadow: 0 6px 12px rgba(231, 76, 60, 0.4);
+        }
+        
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .preview-box {
+            flex: 1;
+            min-width: 300px;
+            text-align: center;
+        }
+        
+        .preview-title {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .image-preview {
+            width: 100%;
+            max-width: 100%;
+            height: 300px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            margin-bottom: 15px;
+        }
+        
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .file-info {
+            text-align: center;
+            margin-top: 15px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: auto;
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .preview-container {
+                flex-direction: column;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>JPG 轉 PNG 轉換器</h1>
+        <p class="description">上傳您的JPG圖片，即可轉換為PNG格式並下載。完全在瀏覽器中處理，您的圖片不會上傳到伺服器。</p>
+        
+        <div class="upload-container" id="uploadContainer">
+            <div class="upload-icon">📁</div>
+            <p class="upload-text">拖放您的JPG圖片到此處，或點擊下方按鈕選擇檔案</p>
+            <input type="file" id="fileInput" accept=".jpg,.jpeg" class="hidden">
+            <label for="fileInput" class="btn">選擇圖片</label>
+        </div>
+        
+        <div class="preview-container">
+            <div class="preview-box">
+                <h3 class="preview-title">原始圖片 (JPG)</h3>
+                <div class="image-preview" id="originalPreview">
+                    <span>預覽將顯示在這裡</span>
+                </div>
+                <div class="file-info" id="originalInfo"></div>
+            </div>
+            
+            <div class="preview-box">
+                <h3 class="preview-title">轉換後圖片 (PNG)</h3>
+                <div class="image-preview" id="convertedPreview">
+                    <span>轉換後的圖片將顯示在這裡</span>
+                </div>
+                <div class="file-info" id="convertedInfo"></div>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button id="convertBtn" class="btn hidden">轉換圖片</button>
+            <a id="downloadBtn" class="btn btn-download hidden" download="converted.png">下載 PNG</a>
+            <button id="resetBtn" class="btn btn-reset hidden">重置</button>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2023 JPG 轉 PNG 轉換器 | 本工具完全在瀏覽器中運行，不會上傳您的圖片到任何伺服器</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('fileInput');
+            const uploadContainer = document.getElementById('uploadContainer');
+            const originalPreview = document.getElementById('originalPreview');
+            const convertedPreview = document.getElementById('convertedPreview');
+            const convertBtn = document.getElementById('convertBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const originalInfo = document.getElementById('originalInfo');
+            const convertedInfo = document.getElementById('convertedInfo');
+            
+            let originalImage = null;
+            
+            // 拖放功能
+            uploadContainer.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadContainer.classList.add('dragover');
+            });
+            
+            uploadContainer.addEventListener('dragleave', function() {
+                uploadContainer.classList.remove('dragover');
+            });
+            
+            uploadContainer.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadContainer.classList.remove('dragover');
+                
+                if (e.dataTransfer.files.length) {
+                    handleImageUpload(e.dataTransfer.files[0]);
+                }
+            });
+            
+            // 文件選擇處理
+            fileInput.addEventListener('change', function() {
+                if (fileInput.files.length) {
+                    handleImageUpload(fileInput.files[0]);
+                }
+            });
+            
+            // 圖片上傳處理
+            function handleImageUpload(file) {
+                if (!file.type.match('image/jpeg')) {
+                    alert('請上傳JPG格式的圖片！');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        originalImage = img;
+                        
+                        // 顯示原始圖片預覽
+                        originalPreview.innerHTML = '';
+                        originalPreview.appendChild(img.cloneNode());
+                        
+                        // 顯示檔案資訊
+                        originalInfo.textContent = `檔名: ${file.name} | 大小: ${formatFileSize(file.size)} | 尺寸: ${img.width} × ${img.height} px`;
+                        
+                        // 顯示轉換按鈕
+                        convertBtn.classList.remove('hidden');
+                        resetBtn.classList.remove('hidden');
+                    };
+                    img.src = e.target.result;
+                };
+                
+                reader.readAsDataURL(file);
+            }
+            
+            // 轉換按鈕點擊事件
+            convertBtn.addEventListener('click', function() {
+                if (!originalImage) return;
+                
+                // 創建canvas進行轉換
+                const canvas = document.createElement('canvas');
+                canvas.width = originalImage.width;
+                canvas.height = originalImage.height;
+                
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(originalImage, 0, 0);
+                
+                // 轉換為PNG
+                const pngDataUrl = canvas.toDataURL('image/png');
+                
+                // 顯示轉換後的圖片
+                const convertedImg = new Image();
+                convertedImg.onload = function() {
+                    convertedPreview.innerHTML = '';
+                    convertedPreview.appendChild(convertedImg);
+                    
+                    // 顯示轉換後圖片資訊
+                    convertedInfo.textContent = `格式: PNG | 尺寸: ${convertedImg.width} × ${convertedImg.height} px`;
+                    
+                    // 顯示下載按鈕
+                    downloadBtn.href = pngDataUrl;
+                    downloadBtn.classList.remove('hidden');
+                };
+                convertedImg.src = pngDataUrl;
+            });
+            
+            // 重置按鈕
+            resetBtn.addEventListener('click', function() {
+                fileInput.value = '';
+                originalPreview.innerHTML = '<span>預覽將顯示在這裡</span>';
+                convertedPreview.innerHTML = '<span>轉換後的圖片將顯示在這裡</span>';
+                originalInfo.textContent = '';
+                convertedInfo.textContent = '';
+                convertBtn.classList.add('hidden');
+                downloadBtn.classList.add('hidden');
+                resetBtn.classList.add('hidden');
+                originalImage = null;
+            });
+            
+            // 格式化檔案大小顯示
+            function formatFileSize(bytes) {
+                if (bytes < 1024) return bytes + ' bytes';
+                else if (bytes < 1048576) return (bytes / 1024).toFixed(2) + ' KB';
+                else return (bytes / 1048576).toFixed(2) + ' MB';
+            }
+        });
+    </script>
+</body>
+</html>
